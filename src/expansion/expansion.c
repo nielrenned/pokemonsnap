@@ -1695,7 +1695,7 @@ void exp_sprintScoreWithComma(char* buffer, u32 score) {
         else                   sprintf(buffer, "%3d,%d",   thousands, units);
     }
     else {
-        sprintf(buffer, "%7d", units);
+        sprintf(buffer, "%d", units);
     }
 }
 
