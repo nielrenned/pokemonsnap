@@ -67,12 +67,19 @@ def main():
         "gDialogRequestFlags": (s["gDialogRequestFlags"], "u32", "rw", "Dialog flags: bit0=Cloud, 1=Apple, 2=Pester, 3=Flute, 4=6 Pokemon, 5=22 Pokemon, 6=40 Pokemon, 7=Credits"),
         "gDialogPlayedFlags": (s["gDialogPlayedFlags"], "u32", "rw", "Dialog flags: bit0=Cloud, 1=Apple, 2=Pester, 3=Flute, 4=6 Pokemon, 5=22 Pokemon, 6=40 Pokemon, 7=Credits"),
         "gCameraInversionRequest": (s["gCameraInversionRequest"], "u32", "rw", "bit0: 0=inverted, 1=normal; Set bit 1 to request a change; Bit 2 is set to acknowledge a change"),
+        
         "gPokemonPicCount": (s["gPokemonPicCount"], "u32", "rw", "The number of Pokemon Pictures found in the multiworld"),
         "gSignPicCount": (s["gSignPicCount"], "u32", "rw", "The number of Sign Pictures found in the multiworld"),
         "gReportScore": (s["gReportScore"], "u32", "rw", "The Report Score recorded by the multiworld"),
+        
+        "gPokemonPicGoal": (s["gPokemonPicGoal"], "u32", "rw", "The number of Pokemon Pictures required to unlock Rainbow Cloud"),
+        "gSignPicGoal": (s["gSignPicGoal"], "u32", "rw", "The number of Sign Pictures required to unlock Rainbow Cloud"),
+        "gReportScoreGoal": (s["gReportScoreGoal"], "u32", "rw", "The Report Score required to unlock Rainbow Cloud"),
+
         "gRestoreSlot": (s["gRestoreSlot"], "s32", "rw", "The slot to restore the photo/score data to"),
         "gRestoreScore": (s["gRestoreScore"], "u32", "rw", "The score to restore"),
         "gRestoreData": (s["gRestoreData"], "u8[928]", "rw", "The data to restore"),
+        
         "apMagic": (ap + 0x00, "u32", "r", "0x53414431 'SAD1' when the AP block is valid"),
         "apChecksum": (ap + 0x04, "u32", "r", "checksum over speciesScores"),
         "speciesScores": (ap + 0x08, "s16[73][8]", "r",
