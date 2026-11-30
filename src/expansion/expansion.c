@@ -105,6 +105,7 @@ extern void Icons_UpdateDefault(GObj*);
 extern void omEndProcess(GObjProcess* proc);
 extern void score_CalculateScore(ScoreData*, PhotoData*, s32);
 extern void UILayout_CreateButtons(UIButton*);
+extern s32 UIElement_GetWidth(UIElement*);
 extern void func_800AAED0(s32); // Oak's Lab Dialog Flag Setter
 extern void func_800BF1F0_5C090(void); // create fresh save
 extern void func_800E1FEC_8A780C(s32 stage);
@@ -223,9 +224,14 @@ extern u32 gDialogRequestFlags;
 extern u32 gDialogPlayedFlags;
 extern u32 gCameraInversionRequest;
 extern u32 gCameraInversionApplied;
+
 extern u32 gPokemonPicCount;
 extern u32 gSignPicCount;
 extern u32 gReportScore;
+
+extern u32 gPokemonPicGoal;
+extern u32 gSignPicGoal;
+extern u32 gReportScoreGoal;
 
 extern s32 gRestoreSlot;
 extern u32 gRestoreScore;
@@ -1680,6 +1686,19 @@ void exp_drawPhotoInfo(UnkIndigoHalibut* item) {
     UIElement_PrintText(D_camera_check_80249910, text);
 }
 
+void exp_sprintScoreWithComma(char* buffer, u32 score) {
+    u32 thousands = score / 1000;
+    u32 units = score % 1000;
+    if (thousands > 0) {
+        if (units < 10)        sprintf(buffer, "%3d,00%d", thousands, units);
+        else if (units < 100)  sprintf(buffer, "%3d,0%d",  thousands, units);
+        else                   sprintf(buffer, "%3d,%d",   thousands, units);
+    }
+    else {
+        sprintf(buffer, "%d", units);
+    }
+}
+
 s32 exp_PKMNReportOverview(void) {
     s32 i;
     s32 sp80;
@@ -1688,9 +1707,10 @@ s32 exp_PKMNReportOverview(void) {
     s32 spaceLeft;
     s32 temp_v0;
     s32 numPics;
-    u32 reportThousands;
-    u32 reportUnits;
-    char sp4C[0x18];
+    s32 uiWidth;
+    char sp4C[24];
+    char buf1[8];
+    char buf2[8];
 
     sp78 = -1;
     sp80 = 0;
@@ -1777,29 +1797,23 @@ s32 exp_PKMNReportOverview(void) {
                     }
                     break;
                 case 2:
+                    uiWidth = UIElement_GetWidth(func_800E1B40_8A7360());
                     UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 0);
                     UIElement_PrintText(func_800E1B40_8A7360(), "No. of Pokεmon Pics");
                     UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 16);
                     UIElement_PrintText(func_800E1B40_8A7360(), "No. of Sign Pics");
                     UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 32);
-                    UIElement_PrintText(func_800E1B40_8A7360(), "Report Score");
-                    sprintf(sp4C, "\\i%8d\\g pic%s", gPokemonPicCount, gPokemonPicCount != 1 ? "s" : "");
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 86, 0);
+                    UIElement_PrintText(func_800E1B40_8A7360(), "Rpt. Score");
+                    sprintf(sp4C, "%d/%d", gPokemonPicCount, gPokemonPicGoal);
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 0);
                     UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
-                    sprintf(sp4C, "\\i%8d\\g pic%s", gSignPicCount, gSignPicCount != 1 ? "s" : "");
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 86, 16);
+                    sprintf(sp4C, "%d/%d", gSignPicCount, gSignPicGoal);
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 16);
                     UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
-                    reportThousands = gReportScore / 1000;
-                    reportUnits = gReportScore % 1000;
-                    if (reportThousands > 0) {
-                        if (reportUnits < 10)        sprintf(sp4C, "\\i%4d,00%d\\g pts", reportThousands, reportUnits);
-                        else if (reportUnits < 100)  sprintf(sp4C, "\\i%4d,0%d\\g pts",  reportThousands, reportUnits);
-                        else                         sprintf(sp4C, "\\i%4d,%d\\g pts",   reportThousands, reportUnits);
-                    }
-                    else {
-                        sprintf(sp4C, "\\i%8d\\g pts", reportUnits);
-                    }
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 86, 32);
+                    exp_sprintScoreWithComma(buf1, gReportScore);
+                    exp_sprintScoreWithComma(buf2, gReportScoreGoal);
+                    sprintf(sp4C, "%s/%s", buf1, buf2);
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 32);
                     UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
                     break;
                 default:
@@ -1812,52 +1826,54 @@ s32 exp_PKMNReportOverview(void) {
 }
 
 void exp_PKMNReportDetailText(UIElement* ui, s32 snappedPokemonCount, s32 snappedSignCount, s32 savedReportScore) {
-    u32 reportThousands;
-    u32 reportUnits;
+    s32 uiWidth;
+    char string[24];
+    char buf1[8];
+    char buf2[8];
 
     UIElement_Draw(ui);
+    uiWidth = UIElement_GetWidth(ui);
 
     // Save data
     UIElement_SetTextPos(ui, 8, 16);
     UIElement_PrintText(ui, "Pokεmon snapped");
     UIElement_SetTextPos(ui, 88, 16);
-    func_8037519C_84894C(ui, "\\i%7d\\g kind%s", snappedPokemonCount, (snappedPokemonCount >= 2) ? "s" : "");
+    func_8037519C_84894C(ui, "\\i%7d \\gkind%s", snappedPokemonCount, (snappedPokemonCount != 1) ? "s" : "");
 
     UIElement_SetTextPos(ui, 8, 32);
     func_8037519C_84894C(ui, "Pokεmon Signs snapped");
     UIElement_SetTextPos(ui, 88, 32);
-    func_8037519C_84894C(ui, "\\i%7d\\g sign%s", snappedSignCount, (snappedSignCount != 1) ? "s" : "");
+    func_8037519C_84894C(ui, "\\i%7d \\gsign%s", snappedSignCount, (snappedSignCount != 1) ? "s" : "");
 
     // AP data
     UIElement_SetTextPos(ui, 8, 51);
     func_8037519C_84894C(ui, "Pokεmon Pics found");
-    UIElement_SetTextPos(ui, 88, 51);
-    func_8037519C_84894C(ui, "\\i%7d\\g pic%s", gPokemonPicCount, (gPokemonPicCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", gPokemonPicCount, gPokemonPicGoal);
+    UIElement_SetTextPos(ui, uiWidth - UIText_GetStringWidth(string) - 25, 51);
+    func_8037519C_84894C(ui, string);
 
     UIElement_SetTextPos(ui, 8, 67);
     func_8037519C_84894C(ui, "Sign Pics found");
-    UIElement_SetTextPos(ui, 88, 67);
-    func_8037519C_84894C(ui, "\\i%7d\\g pic%s", gSignPicCount, (gSignPicCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", gSignPicCount, gSignPicGoal);
+    UIElement_SetTextPos(ui, uiWidth - UIText_GetStringWidth(string) - 25, 67);
+    func_8037519C_84894C(ui, string);
 
     UIElement_SetTextPos(ui, 8, 83);
     UIElement_PrintText(ui, "Report Score");
-    UIElement_SetTextPos(ui, 88, 83);
-    reportThousands = gReportScore / 1000;
-    reportUnits = gReportScore % 1000;
-    if (reportThousands > 0) {
-        if (reportUnits < 10)        func_8037519C_84894C(ui, "\\i%3d,00%d\\g pts", reportThousands, reportUnits);
-        else if (reportUnits < 100)  func_8037519C_84894C(ui, "\\i%3d,0%d\\g pts",  reportThousands, reportUnits);
-        else                         func_8037519C_84894C(ui, "\\i%3d,%d\\g pts",   reportThousands, reportUnits);
-    }
-    else {
-        func_8037519C_84894C(ui, "\\i%7d\\g pts", reportUnits);
-    }
+    exp_sprintScoreWithComma(buf1, gReportScore);
+    exp_sprintScoreWithComma(buf2, gReportScoreGoal);
+    sprintf(string, "%s/%s", buf1, buf2);
+    UIElement_SetTextPos(ui, uiWidth - UIText_GetStringWidth(string) - 25, 83);
+    func_8037519C_84894C(ui, string);
 }
 
 void exp_PostSubmissionReport(s32 numPokemon, s32 numPoints, s32 arg2) {
-    UNUSED s32 pad[0x7];
-    u32 reportThousands;
-    u32 reportUnits;
+    s32 uiWidth;
+    char string[24];
+    char buf1[8];
+    char buf2[8];
+
+    uiWidth = UIElement_GetWidth(D_802290E0_9D8B50);
 
     UIElement_Draw(D_802290E0_9D8B50);
     UIText_SetPrintDelay(0);
@@ -1867,27 +1883,23 @@ void exp_PostSubmissionReport(s32 numPokemon, s32 numPoints, s32 arg2) {
 
     UIElement_SetTextPos(D_802290E0_9D8B50, 0, 2);
     func_8037519C_84894C(D_802290E0_9D8B50, "Pokεmon Pics found");
-    UIElement_SetTextPos(D_802290E0_9D8B50, 109, 2);
-    func_8037519C_84894C(D_802290E0_9D8B50, "\\i%7d\\g pic%s", gPokemonPicCount, (gPokemonPicCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", gPokemonPicCount, gPokemonPicGoal);
+    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 2);
+    func_8037519C_84894C(D_802290E0_9D8B50, string);
     
     UIElement_SetTextPos(D_802290E0_9D8B50, 0, 18);
     UIElement_PrintText(D_802290E0_9D8B50, "Sign Pics found");
-    UIElement_SetTextPos(D_802290E0_9D8B50, 109, 18);
-    func_8037519C_84894C(D_802290E0_9D8B50, "\\i%7d\\g sign%s", gSignPicCount, (gSignPicCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", gSignPicCount, gSignPicGoal);
+    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 18);
+    func_8037519C_84894C(D_802290E0_9D8B50, string);
 
     UIElement_SetTextPos(D_802290E0_9D8B50, 0, 34);
     UIElement_PrintText(D_802290E0_9D8B50, "Report Score");
-    UIElement_SetTextPos(D_802290E0_9D8B50, 109, 34);
-    reportThousands = gReportScore / 1000;
-    reportUnits = gReportScore % 1000;
-    if (reportThousands > 0) {
-        if (reportUnits < 10)        func_8037519C_84894C(D_802290E0_9D8B50, "\\i%3d,00%d\\g pts", reportThousands, reportUnits);
-        else if (reportUnits < 100)  func_8037519C_84894C(D_802290E0_9D8B50, "\\i%3d,0%d\\g pts",  reportThousands, reportUnits);
-        else                         func_8037519C_84894C(D_802290E0_9D8B50, "\\i%3d,%d\\g pts",   reportThousands, reportUnits);
-    }
-    else {
-        func_8037519C_84894C(D_802290E0_9D8B50, "\\i%7d\\g pts", reportUnits);
-    }
+    exp_sprintScoreWithComma(buf1, numPoints);
+    exp_sprintScoreWithComma(buf2, gReportScoreGoal);
+    sprintf(string, "%s/%s", buf1, buf2);
+    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 34);
+    func_8037519C_84894C(D_802290E0_9D8B50, string);
 }
 
 void exp_checkReportRestore(void) {

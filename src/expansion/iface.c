@@ -26,9 +26,14 @@ u32 gCourseUnlockMask = 0;
 u32 gDialogRequestFlags = 0;
 u32 gDialogPlayedFlags = 0;
 u32 gCameraInversionRequest = 0;
+
 u32 gPokemonPicCount = 0;
 u32 gSignPicCount = 0;
 u32 gReportScore = 0;
+
+u32 gPokemonPicGoal = 63;
+u32 gSignPicGoal = 6;
+u32 gReportScoreGoal = 250000;
 
 // For report restoration
 s32 gRestoreSlot = -1;
