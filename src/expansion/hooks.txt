@@ -71,6 +71,12 @@ call:func_800E3404_8A8C24+0xcc = exp_skipUnlockAnimation
 
 func_80355D54_4F6164 = exp_secretExitTaken
 
+# Skip all the Oak reward dialogs
+call:func_801E2ED4_992944+0x62c = exp_skipOakBox
+call:func_801E2ED4_992944+0x774 = exp_skipOakBox   # 130,000 (rank 5)
+call:func_801E2ED4_992944+0x900 = exp_skipOakBox   # 72,500 (rank 3)
+call:func_801E2ED4_992944+0x9f0 = exp_skipOakBox   # 24,000 (rank 1)
+
 # Record per-species bonus types into the save when a photo is scored.
 call:func_801E1FA8_991A18+0x348 = exp_registerPhoto
 
