@@ -678,13 +678,10 @@ void exp_Icons_FinishZoomOut(GObj* arg0) {
 // doesn't lock out the lower tiers.
 void exp_awardItems(s32 score) {
     if (score >= 130000 && func_800BFC5C_5CAFC() >= 5 && checkPlayerFlag(PFID_HAS_FLUTE) == 0) {
-        D_801F3E28_9A3898 = 0x200;
         setPlayerFlag(PFID_HAS_FLUTE, 1);
     } else if (score >= 72500 && func_800BFC5C_5CAFC() >= 3 && checkPlayerFlag(PFID_HAS_PESTER_BALL) == 0) {
-        D_801F3E28_9A3898 = 0x100;
         setPlayerFlag(PFID_HAS_PESTER_BALL, 1);
     } else if (score >= 24000 && func_800BFC5C_5CAFC() > 0 && checkPlayerFlag(PFID_HAS_APPLE) == 0) {
-        D_801F3E28_9A3898 = 0x80;
         setPlayerFlag(PFID_HAS_APPLE, 1);
     }
 }
