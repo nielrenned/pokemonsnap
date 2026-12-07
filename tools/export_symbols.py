@@ -70,10 +70,12 @@ def main():
         
         "gPokemonPicCount": (s["gPokemonPicCount"], "u32", "rw", "The number of Pokemon Pictures found in the multiworld"),
         "gSignPicCount": (s["gSignPicCount"], "u32", "rw", "The number of Sign Pictures found in the multiworld"),
+        "gReportCount": (s["gReportCount"], "u32", "rw", "The Report Count recorded by the multiworld"),
         "gReportScore": (s["gReportScore"], "u32", "rw", "The Report Score recorded by the multiworld"),
         
         "gPokemonPicGoal": (s["gPokemonPicGoal"], "u32", "rw", "The number of Pokemon Pictures required to unlock Rainbow Cloud"),
         "gSignPicGoal": (s["gSignPicGoal"], "u32", "rw", "The number of Sign Pictures required to unlock Rainbow Cloud"),
+        "gReportCountGoal": (s["gReportCountGoal"], "u32", "rw", "The Report Count required to unlock Rainbow Cloud"),
         "gReportScoreGoal": (s["gReportScoreGoal"], "u32", "rw", "The Report Score required to unlock Rainbow Cloud"),
 
         "gRestoreSlot": (s["gRestoreSlot"], "s32", "rw", "The slot to restore the photo/score data to"),

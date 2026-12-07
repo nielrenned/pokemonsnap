@@ -227,10 +227,12 @@ extern u32 gCameraInversionApplied;
 
 extern u32 gPokemonPicCount;
 extern u32 gSignPicCount;
+extern u32 gReportCount;
 extern u32 gReportScore;
 
 extern u32 gPokemonPicGoal;
 extern u32 gSignPicGoal;
+extern u32 gReportCountGoal;
 extern u32 gReportScoreGoal;
 
 extern s32 gRestoreSlot;
@@ -1687,9 +1689,9 @@ void exp_sprintScoreWithComma(char* buffer, u32 score) {
     u32 thousands = score / 1000;
     u32 units = score % 1000;
     if (thousands > 0) {
-        if (units < 10)        sprintf(buffer, "%3d,00%d", thousands, units);
-        else if (units < 100)  sprintf(buffer, "%3d,0%d",  thousands, units);
-        else                   sprintf(buffer, "%3d,%d",   thousands, units);
+        if (units < 10)        sprintf(buffer, "%d,00%d", thousands, units);
+        else if (units < 100)  sprintf(buffer, "%d,0%d",  thousands, units);
+        else                   sprintf(buffer, "%d,%d",   thousands, units);
     }
     else {
         sprintf(buffer, "%d", units);
@@ -1705,7 +1707,7 @@ s32 exp_PKMNReportOverview(void) {
     s32 temp_v0;
     s32 numPics;
     s32 uiWidth;
-    char sp4C[24];
+    char sp4C[32];
     char buf1[8];
     char buf2[8];
 
@@ -1795,23 +1797,36 @@ s32 exp_PKMNReportOverview(void) {
                     break;
                 case 2:
                     uiWidth = UIElement_GetWidth(func_800E1B40_8A7360());
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 0);
-                    UIElement_PrintText(func_800E1B40_8A7360(), "No. of Pokεmon Pics");
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 16);
-                    UIElement_PrintText(func_800E1B40_8A7360(), "No. of Sign Pics");
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 32);
-                    UIElement_PrintText(func_800E1B40_8A7360(), "Rpt. Score");
-                    sprintf(sp4C, "%d/%d", gPokemonPicCount, gPokemonPicGoal);
-                    UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 0);
-                    UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
-                    sprintf(sp4C, "%d/%d", gSignPicCount, gSignPicGoal);
+
+                    UIElement_SetFont(func_800E1B40_8A7360(), FONT_8);
+
+                    // AP item stats
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth("No. of Pics Found") - 1, 0);
+                    UIElement_PrintText(func_800E1B40_8A7360(), "No. of Pics Found");
+
+                    sprintf(sp4C, "%d/%d Pkmn", gPokemonPicCount, gPokemonPicGoal);
                     UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 16);
                     UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
-                    exp_sprintScoreWithComma(buf1, gReportScore);
-                    exp_sprintScoreWithComma(buf2, gReportScoreGoal);
-                    sprintf(sp4C, "%s/%s", buf1, buf2);
+
+                    sprintf(sp4C, "%d/%d Signs", gSignPicCount, gSignPicGoal);
                     UIElement_SetTextPos(func_800E1B40_8A7360(), uiWidth - UIText_GetStringWidth(sp4C) - 1, 32);
                     UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
+
+                    // PKMN Report stats
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 0);
+                    UIElement_PrintText(func_800E1B40_8A7360(), "PKMN Report");
+
+                    sprintf(sp4C, "%d/%d Snapped", gReportCount, gReportCountGoal);
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 16);
+                    UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
+
+                    exp_sprintScoreWithComma(buf1, gReportScore);
+                    exp_sprintScoreWithComma(buf2, gReportScoreGoal);
+                    sprintf(sp4C, "%s/%s Score", buf1, buf2);
+                    UIElement_SetTextPos(func_800E1B40_8A7360(), 0, 32);
+                    UIElement_PrintText(func_800E1B40_8A7360(), sp4C);
+
+                    UIElement_SetFont(func_800E1B40_8A7360(), FONT_12);
                     break;
                 default:
                     UIElement_PrintText(func_800E1B40_8A7360(), UILayout_GetButtonText(func_800E3230_8A8A50(), D_80206B44_9CC364[sp80].id));
@@ -1834,13 +1849,15 @@ void exp_PKMNReportDetailText(UIElement* ui, s32 snappedPokemonCount, s32 snappe
     // Save data
     UIElement_SetTextPos(ui, 8, 16);
     UIElement_PrintText(ui, "Pokεmon snapped");
-    UIElement_SetTextPos(ui, 88, 16);
-    func_8037519C_84894C(ui, "\\i%7d \\gkind%s", snappedPokemonCount, (snappedPokemonCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", gReportCount, gReportCountGoal);
+    UIElement_SetTextPos(ui, uiWidth - UIText_GetStringWidth(string) - 25, 16);
+    func_8037519C_84894C(ui, string);
 
     UIElement_SetTextPos(ui, 8, 32);
     func_8037519C_84894C(ui, "Pokεmon Signs snapped");
-    UIElement_SetTextPos(ui, 88, 32);
-    func_8037519C_84894C(ui, "\\i%7d \\gsign%s", snappedSignCount, (snappedSignCount != 1) ? "s" : "");
+    sprintf(string, "%d/%d", snappedSignCount, 6);
+    UIElement_SetTextPos(ui, uiWidth - UIText_GetStringWidth(string) - 25, 32);
+    func_8037519C_84894C(ui, string);
 
     // AP data
     UIElement_SetTextPos(ui, 8, 51);
@@ -1891,11 +1908,17 @@ void exp_PostSubmissionReport(s32 numPokemon, s32 numPoints, s32 arg2) {
     func_8037519C_84894C(D_802290E0_9D8B50, string);
 
     UIElement_SetTextPos(D_802290E0_9D8B50, 0, 34);
+    UIElement_PrintText(D_802290E0_9D8B50, "Pokεmon Snapped");
+    sprintf(string, "%d/%d", numPokemon, gReportCountGoal);
+    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 34);
+    func_8037519C_84894C(D_802290E0_9D8B50, string);
+
+    UIElement_SetTextPos(D_802290E0_9D8B50, 0, 50);
     UIElement_PrintText(D_802290E0_9D8B50, "Report Score");
     exp_sprintScoreWithComma(buf1, numPoints);
     exp_sprintScoreWithComma(buf2, gReportScoreGoal);
     sprintf(string, "%s/%s", buf1, buf2);
-    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 34);
+    UIElement_SetTextPos(D_802290E0_9D8B50, uiWidth - UIText_GetStringWidth(string) - 1, 50);
     func_8037519C_84894C(D_802290E0_9D8B50, string);
 }
 

@@ -29,10 +29,12 @@ u32 gCameraInversionRequest = 0;
 
 u32 gPokemonPicCount = 0;
 u32 gSignPicCount = 0;
+u32 gReportCount = 0;
 u32 gReportScore = 0;
 
 u32 gPokemonPicGoal = 63;
 u32 gSignPicGoal = 6;
+u32 gReportCountGoal = 63;
 u32 gReportScoreGoal = 250000;
 
 // For report restoration
